@@ -140,7 +140,7 @@
 \input{\filenamebase.title}
 }
 
-%% \input{\filenamebase.author}
+\input{\filenamebase-manuscript.author}
 
 \date{\today}
 
@@ -148,34 +148,38 @@
 
 %%%%%%%%% end of author(s), address(es) plus abstract
 
-\hspace*{-110pt}  
-\begin{minipage}{220pt}
-  
-  \centering
+\mbox{}
 
-  \renewcommand{\baselinestretch}{1.25}
-  \selectfont
-  
-  \textbf{Logline}
+\bigskip
+\bigskip
+\bigskip
 
-  \raggedright
-  
-  \bigskip
+\hspace*{50pt}
+\begin{minipage}{300pt}
 
-  \input{\filenamebase.logline}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{180pt}p{30pt}p{180pt}}
 
-  \renewcommand{\baselinestretch}{1}
-  \selectfont
-  
-  \bigskip
-  \bigskip
-  \bigskip
-  \bigskip
-  
-  \includegraphics[width=\textwidth]{figures/localized/null.pdf}
+    \parbox{180pt}{    
+      \begin{loglinebox}[Logline]
+        \raggedright
+        \input{\filenamebase.logline}
+        \smallskip
+      \end{loglinebox}
+    }
+
+    &
+    
+    &
+    
+    %% excerpt graphic
+    \parbox{180pt}{    
+%%      \includegraphics[width=180pt,valign=m,frame]{figures/localized/meaning-dangerous-thumbnail.png}
+      \includegraphics[width=180pt,valign=m,frame]{figures/localized/null.pdf}
+    }
+    
+  \end{tabular}
   
 \end{minipage}
-
 
 \clearpage
 
@@ -192,15 +196,26 @@
 \renewcommand{\baselinestretch}{1.25}
 \selectfont
 
-\begin{center}
 
-{\Large\textbf{Abstract}}
+%%%%%%%%%%%%%%%%%%%
+%% Abstract:
+%%%%%%%%%%%%%%%%%%%
 
-\end{center}
+\begin{abstractbox}[Abstract]
+  \raggedright
+  \input{\filenamebase.abs}
+  \smallskip
+\end{abstractbox}
 
-\raggedright
+%%%%%%%%%%%%%%%%%%%
+%% Keywords:
+%%%%%%%%%%%%%%%%%%%
 
-\input{\filenamebase.abs}
+\begin{infobox}[Keywords]
+  \centering
+  \input{\filenamebase.keywords}
+ \smallskip
+\end{infobox}
 
 \renewcommand{\baselinestretch}{1}
 \selectfont
