@@ -42,8 +42,14 @@ For example:
 or
 % ./bin/rename paper-template our-work-of-towering-importance paper-template*
 
-The LaTeX package currfile along with perl scripts
-will take care of all internal naming.
+The paper's name uses hyphens and never an underscore.
+The underscore marks where the paper's name ends and a wrapper's begins:
+
+many-happy-languages_paper.tex
+many-happy-languages_paper.author.tex
+
+Each wrapper reads the paper's name off its own file name,
+so there is no internal naming to take care of.
 
 -------------------------
 
@@ -88,6 +94,18 @@ reviewers.txt: list of potential reviewers, and reviewers to exclude
   commands forces search and localize
 - keep figures directory clean with
   only directories and symbolic links to directories elsewhere
+- makepaper.py also copies each localized figure's script, the data
+  the script reads (its "Reads:" header line), and anything its
+  "Source:" line names in its work directory into
+  figures/localized-sources/, with a README.md and rebuild.zsh, and
+  the shared JavaScript helpers (~/javascript) they use into
+  figures/javascript/, so that anyone can remake the figures:
+  % cd figures/localized-sources && ./rebuild.zsh
+- to remove localized figures, inputs, figure scripts, data, and
+  helpers that no .tex file uses any more (outtakes do not count;
+  only copies and links go, never the originals):
+  % ./makepaper.py clean --dry-run
+  % ./makepaper.py clean
 
 
 ./journal-formats
@@ -125,8 +143,18 @@ Yes, Overleaf became great for collaboration. But having your own
 local (wonderfully backed up) universe for writing remains
 my recommendation.
 
-makerevtex.pl
-makerevtex.pl -quick
+The paper, from paper-file-name_paper.tex:
+
+% ./makepaper.py
+% ./makepaper.py --quick
+% ./makepaper.py --help
+
+makepaper.py localizes figures and inputs (and stops if any are missing),
+writes the local .bib file, typesets with lualatex and biber,
+records writing data, and has Skim show the result.
+
+A journal's format is a wrapper of its own, paper-file-name_journal.tex,
+which inputs the same paper-file-name.*.tex files.
 
 -------------------------
 

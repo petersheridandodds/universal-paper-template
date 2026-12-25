@@ -10,7 +10,7 @@
 
 %% \usepackage{refcheck}
 %% also helpful, highlighting the value of adding taxonomy to labels:
-%% grep -A 1 refcheck paper-template-revtex4.log | grep -A 1 fig:
+%% grep -A 1 refcheck paper-template_paper.log | grep -A 1 fig:
 
 
 %% links
@@ -37,6 +37,11 @@
   breaklinks=true,
 }
 
+%%%%%%%%%%%%%%%%%
+%% hyperlinks
+%%%%%%%%%%%%%%%%%
+
+
 %% arrows
 \usepackage{stmaryrd}
 
@@ -59,6 +64,12 @@
 
 %% \newcommand{\paperlink}[2]{\href{#1}{\dashuline{#2}}}
 \newcommand{\paperlink}[2]{\href{#1}{\textcolor{darkgrey}{#2}}}
+
+
+\usepackage{xspace}
+
+%% \newcommand{\paperlink}[2]{\href{#1}{\dashuline{#2}}}
+\newcommand{\externallink}[2]{\href{#1}{#2\paperlinksymbol}\xspace}
 
 
 %% exciting emphasis action

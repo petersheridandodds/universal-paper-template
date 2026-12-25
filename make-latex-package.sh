@@ -14,8 +14,8 @@ mkdir -p latex-package/inputs/localized
 \cp -R figures/localized/* latex-package/figures/localized/.
 
 \cp \
-    $filenamebase-manuscript.tex \
-    $filenamebase-manuscript.author.tex \
+    ${filenamebase}_paper.tex \
+    ${filenamebase}_paper.author.tex \
     $filenamebase.abs-long.tex \
     $filenamebase.acknowledgments.tex \
     $filenamebase.bib \
@@ -28,7 +28,6 @@ mkdir -p latex-package/inputs/localized
     $filenamebase.supplementary.tex \
     $filenamebase.title.tex \
     $filenamebase.bib \
-    unsrtabbrv.bst \
     latex-package/.
 
 

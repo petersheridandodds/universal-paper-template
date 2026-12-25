@@ -1,4 +1,4 @@
-\DocumentMetadata{uncompress} %% for newpax
+%% \DocumentMetadata{uncompress} %% for newpax: see "newpax" below
 \documentclass[
   10pt,
   twocolumn,
@@ -9,8 +9,37 @@
 %% bibliography
 %%%%%%%%%%%%%%%%%%%%%%%%
 
-\usepackage[numbers,round,comma,sort&compress]{natbib}
-\setcitestyle{square}
+%% biblatex + biber, drawing on the master paperverse.bib
+%%
+%% numeric-comp: numbered, sorted, and compressed citations, [1--3]
+%% sorting=none: reference list in order of first citation
+%% giveninits:   initials for given names
+%% max/minbibnames: 8 or more authors become first author et al.
+%% natbib=true:  \citet and \citep still work
+%%
+%% old keys (smith1999a) resolve through each entry's ids field
+
+\usepackage[
+  backend=biber,
+  style=numeric-comp,
+  sorting=none,
+  giveninits=true,
+  maxbibnames=7,
+  minbibnames=1,
+  natbib=true,
+]{biblatex}
+
+\addbibresource{~/papers/paperverse/paperverse.bib}
+
+%% when an entry has a DOI, drop its URL (and "visited on" date)
+\AtEveryBibitem{%%
+  \iffieldundef{doi}{}{%%
+    \clearfield{url}%%
+    \clearfield{urlyear}%%
+    \clearfield{urlmonth}%%
+    \clearfield{urlday}%%
+  }%%
+}
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%
@@ -55,7 +84,7 @@
 \renewcommand{\dbltopfraction}{1}
 
 %% allow text under large floats
-%% \renewcommand{\floatpagefraction}{.95}%
+%% \renewcommand{\floatpagefraction}{.95}%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% float barrier
@@ -77,21 +106,45 @@
 \fancyhead[RO,LE]{\thepage}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% general settings, packages, macros
+%% names, settings, packages, macros
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% general settings, packages, macros
+%% this wrapper is <paper>_paper.tex,
+%% and it never spells out <paper>
+%%
+%% two names reach every file,
+%% both read off this file's own name:
+%%
+%%   \wrapperbase = <paper>_paper
+%%     this file's name;
+%%     for the files that belong to this wrapper:
+%%     <paper>_paper.author.tex
+%%
+%%   \filenamebase = <paper>
+%%     this file's name up to the underscore;
+%%     for the files that belong to the paper, whatever the wrapper:
+%%     <paper>.settings.tex
+%%     <paper>.title.tex
+%%     <paper>.body.tex
+%%     ...
+%%
+%% a journal wrapper, <paper>_<journal>.tex, carries these same lines,
+%% so swapping wrappers leaves the paper's own files untouched
+%%
+%% the one rule: a paper's name uses hyphens and never an underscore
 
-%% load in root name
-\usepackage[realmainfile]{currfile}
-\input{\currfilebase.settings}
-\input{\filenamebase.settings}
+\usepackage{xstring}
 
+\newcommand{\wrapperbase}{\jobname}
+
+%% \string_ is a plain underscore character, as file names have
+\StrBefore{\wrapperbase}{\string_}[\filenamebase]
+
+%% the paper's settings: its packages and macros
+\input{\filenamebase.settings.tex}
+
+%% switches for this wrapper
 \setboolean{twocolswitch}{true}
-
-\usepackage{natbib}
-\setcitestyle{square}
-\bibliographystyle{unsrtabbrv}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% paragraph skip and ragged right
@@ -100,8 +153,6 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %% https://tex.stackexchange.com/questions/246526/adding-blank-line-between-and-indenting-first-line-of-all-paragraphs
-%% appears after begin document for revtex because:
-%% https://tex.stackexchange.com/questions/585414/parskip-doesnt-work
 \setlength{\parskip}{1\baselineskip plus .1\baselineskip  minus .1\baselineskip}
 
 %% for better reading
@@ -126,32 +177,82 @@
 
 \newcommand{\arxivonly}[1]{#1}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%% author(s), address(es) plus abstract
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%% author(s), address(es) plus abstract
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%% keep links alive in imported pdfs
+%% newpax: keep links alive in imported pdfs
 %%
-%% turn on for final production
+%% off by default; turn on for final production
 %%
-%% use the link border color and style of the imported pdf
+%% uses the link border color and style of the imported pdf,
 %% and not hyperref colors
-%% 
+%%
+%% to turn on:
+%%
+%% 1. list the imported pdfs in <paper>_newpax.tex
+%% 2. run: lualatex <paper>_newpax.tex
+%%    (writes a .newpax file for each pdf listed)
+%% 3. uncomment \DocumentMetadata{uncompress},
+%%    on the first line of this file
+%% 4. uncomment the three lines below
+%% 5. build as usual
+%%
+%% repeat steps 1 and 2 whenever an imported pdf is added or changes
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\usepackage{pdfpages}
-\usepackage{newpax}
-\newpaxsetup{usefileattributes=true}
+%% \usepackage{pdfpages}
+%% \usepackage{newpax}
+%% \newpaxsetup{usefileattributes=true}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% author formatting
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \usepackage{authblk}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% compile time
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\usepackage{datetime} %% No options, works on all installs
+
+%% 12-hour clock formatter using \time
+\newcommand{\thetimeformatted}{%%
+  \begingroup
+    \count0=\time          %% Total minutes since midnight
+    \count2=\count0        %% Copy for minute calc
+    \divide\count0 by 60   %% count0 = hour (24-hour)
+    \count4=\count0        %% Store for printing
+    \multiply\count0 by 60
+    \advance\count2 by -\count0 %% count2 = minutes
+
+    \def\ampm{am}%%
+    \ifnum\count4<12
+      \ifnum\count4=0 \count4=12\fi
+    \else
+      \def\ampm{pm}%%
+      \ifnum\count4>12 \advance\count4 by -12\fi
+    \fi
+
+    \number\count4:\ifnum\count2<10 0\fi\number\count2\space\,\ampm
+  \endgroup
+}
+
+%% Full timestamp macro
+\newcommand{\compiletime}{
+  \mbox{\normalsize Most recently manifested on \monthname[\month] \number\day, \number\year, \thetimeformatted}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% document
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \begin{document}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% title, author(s), address(es)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \title{\protect
-\input{\filenamebase.title}
+\input{\filenamebase.title.tex}
 
 %%%%%%% for arXiv when published
 %% 
@@ -163,13 +264,13 @@
 }
 
 
-\input{\filenamebase-manuscript.author}
+\input{\wrapperbase.author.tex}
 
-\date{\today}
+\date{\compiletime}
 
 \maketitle
 
-%%%%%%%%% end of author(s), address(es) plus abstract
+%% end of title, author(s), address(es)
 
 \mbox{}
 
@@ -185,7 +286,7 @@
     \parbox{180pt}{    
       \begin{loglinebox}[Logline]
         \raggedright
-        \input{\filenamebase.logline}
+        \input{\filenamebase.logline.tex}
         \smallskip
       \end{loglinebox}
     }
@@ -226,7 +327,7 @@
 
 \begin{abstractbox}[Abstract]
   \raggedright
-  \input{\filenamebase.abs}
+  \input{\filenamebase.abs.tex}
   \smallskip
 \end{abstractbox}
 
@@ -236,7 +337,7 @@
 
 \begin{infobox}[Keywords]
   \centering
-  \input{\filenamebase.keywords}
+  \input{\filenamebase.keywords.tex}
  \smallskip
 \end{infobox}
 
@@ -253,27 +354,22 @@
 
 \clearpage
 
-\input{\filenamebase.body}
+\input{\filenamebase.body.tex}
 
 %% methods
 
-\input{\filenamebase.methods}
+\input{\filenamebase.methods.tex}
 
 %% \acknowledgments
-\input{\filenamebase.acknowledgments}
+\input{\filenamebase.acknowledgments.tex}
 
 \section*{Changelog}
 
-\input{\filenamebase.changelog}
+\input{\filenamebase.changelog.tex}
 
 \clearpage
 
-\addcontentsline{toc}{section}{References}
-
-%% \bibliographystyle{unsrtnat}
-%% \bibliography{everything.bib}
-
-\bibliography{\filenamebase}
+\printbibliography[heading=bibintoc,title={References}]
 
 %% \clearpage
 
@@ -295,6 +391,6 @@
 \renewcommand{\thesection}{A\arabic{section}}
 \setcounter{section}{0}
 
-\input{\filenamebase.appendix}
+\input{\filenamebase.appendix.tex}
 
 \end{document}

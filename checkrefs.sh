@@ -1,6 +1,6 @@
 #!/bin/zsh
 ## checkrefs.sh -- Summarize LaTeX reference/citation/label issues (zsh-safe)
-## Usage: ./checkrefs.sh archetypometrics-manuscript.log
+## Usage: ./checkrefs.sh archetypometrics_paper.log
 
 LOGFILE="$1"
 if [[ -z "$LOGFILE" || ! -f "$LOGFILE" ]]; then

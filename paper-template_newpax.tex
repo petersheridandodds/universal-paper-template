@@ -1,0 +1,28 @@
+%% writes the .newpax files that newpax.sty needs
+%% to keep links alive in imported pdfs
+%%
+%% for when and how to use this,
+%% see "newpax" in <paper>_paper.tex
+%%
+%% run: lualatex <paper>_newpax.tex
+
+\documentclass{article}
+
+%% load the lua code
+\directlua{require("newpax")}
+
+%% list each imported pdf below, one line per pdf,
+%% without its .pdf ending:
+%%
+%%   newpax.writenewpax("figures/localized/some-figure-with-links")
+%%
+%% a cropped pdf still carries every link of the original,
+%% so links from cropped pdfs do not land properly;
+%% use a png for those
+
+\directlua
+    {
+    }
+
+\begin{document}
+\end{document}
