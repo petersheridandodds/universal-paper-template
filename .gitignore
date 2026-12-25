@@ -1,0 +1,8 @@
+# Ignore Emacs backup and autosave files
+*~
+\#*
+.DS_Store
+.#*
+\#*#
+archive/
+archive/
